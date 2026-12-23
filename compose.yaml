@@ -1,0 +1,30 @@
+# One network for every ROS container: DDS discovery stays inside it (never the macOS host).
+name: robotics-lab
+
+x-ros: &ros
+  build: ./docker
+  image: robotics-lab:jazzy
+  volumes:
+    - ./ws:/ws
+  environment:
+    ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-7}"
+    RMW_IMPLEMENTATION: rmw_fastrtps_cpp
+  networks: [ros]
+  stdin_open: true
+  tty: true
+
+services:
+  dev:
+    <<: *ros
+    command: sleep infinity
+
+  # Websocket for Lichtblick/Foxglove and, from week 10, the React dashboard.
+  bridge:
+    <<: *ros
+    profiles: [bridge]
+    command: bash -lc "source /opt/ros/jazzy/setup.bash && ros2 launch foxglove_bridge foxglove_bridge_launch.xml port:=8765"
+    ports:
+      - "8765:8765"
+
+networks:
+  ros: {}

@@ -1,0 +1,16 @@
+fake_robot:
+  ros__parameters:
+    odom_rate_hz: 50.0
+    battery_rate_hz: 1.0
+    radius_m: 1.0
+    speed_mps: 0.5
+    battery_drain_per_s: 0.001
+    pause_odom: false
+
+health_monitor:
+  ros__parameters:
+    odom_expected_hz: 50.0
+    battery_expected_hz: 1.0
+    check_rate_hz: 4.0
+    min_rate_ratio: 0.8
+    stale_periods: 5.0

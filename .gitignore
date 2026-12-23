@@ -4,3 +4,4 @@ ws/log/
 ws/bags/
 __pycache__/
 .pytest_cache/
+ws/launch.log

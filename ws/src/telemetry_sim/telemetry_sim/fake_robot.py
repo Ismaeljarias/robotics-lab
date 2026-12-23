@@ -3,10 +3,12 @@ import math
 
 import rclpy
 from diagnostic_msgs.msg import DiagnosticArray, DiagnosticStatus, KeyValue
+from geometry_msgs.msg import TransformStamped
 from nav_msgs.msg import Odometry
 from rcl_interfaces.msg import SetParametersResult
 from rclpy.node import Node
 from sensor_msgs.msg import BatteryState
+from tf2_ros import TransformBroadcaster
 
 from telemetry_sim.qos import LATCHED_STATE, SENSOR_STREAM
 
@@ -25,6 +27,8 @@ class FakeRobot(Node):
         self._odom_pub = self.create_publisher(Odometry, 'odom', SENSOR_STREAM)
         self._battery_pub = self.create_publisher(BatteryState, 'battery', LATCHED_STATE)
         self._diag_pub = self.create_publisher(DiagnosticArray, 'diagnostics', 10)
+        # The odometry source owns the odom -> base_link transform (REP 105).
+        self._tf = TransformBroadcaster(self)
 
         self._start = self.get_clock().now()
         self._charge = 1.0
@@ -71,6 +75,14 @@ class FakeRobot(Node):
         msg.twist.twist.linear.x = v
         msg.twist.twist.angular.z = w
         self._odom_pub.publish(msg)
+
+        tf = TransformStamped()
+        tf.header = msg.header
+        tf.child_frame_id = msg.child_frame_id
+        tf.transform.translation.x = msg.pose.pose.position.x
+        tf.transform.translation.y = msg.pose.pose.position.y
+        tf.transform.rotation = msg.pose.pose.orientation
+        self._tf.sendTransform(tf)
 
     def _publish_battery(self):
         now = self.get_clock().now()

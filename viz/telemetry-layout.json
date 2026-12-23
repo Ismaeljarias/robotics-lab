@@ -1,0 +1,46 @@
+{
+  "configById": {
+    "3D!odom": {
+      "followMode": "follow-position",
+      "followTf": "odom",
+      "cameraState": { "distance": 8, "perspective": true, "phi": 50, "thetaOffset": 45, "targetOffset": [0, 0, 0] },
+      "topics": { "/odom": { "visible": true } },
+      "layers": { "grid": { "visible": true, "layerId": "foxglove.Grid", "frameId": "odom", "size": 10, "divisions": 10 } }
+    },
+    "Plot!pose": {
+      "title": "Odom position (m)",
+      "paths": [
+        { "value": "/odom.pose.pose.position.x", "enabled": true, "timestampMethod": "receiveTime", "label": "x" },
+        { "value": "/odom.pose.pose.position.y", "enabled": true, "timestampMethod": "receiveTime", "label": "y" }
+      ],
+      "showLegend": true,
+      "followingViewWidth": 20
+    },
+    "Plot!battery": {
+      "title": "Battery (%)",
+      "paths": [
+        { "value": "/battery.percentage", "enabled": true, "timestampMethod": "receiveTime", "label": "battery" }
+      ],
+      "showLegend": true,
+      "followingViewWidth": 60
+    },
+    "RawMessages!health": {
+      "topicPath": "/telemetry/health",
+      "expansion": "all"
+    }
+  },
+  "globalVariables": {},
+  "userNodes": {},
+  "playbackConfig": { "speed": 1 },
+  "layout": {
+    "direction": "row",
+    "first": "3D!odom",
+    "second": {
+      "direction": "column",
+      "first": { "direction": "column", "first": "Plot!pose", "second": "Plot!battery", "splitPercentage": 50 },
+      "second": "RawMessages!health",
+      "splitPercentage": 55
+    },
+    "splitPercentage": 50
+  }
+}

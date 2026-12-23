@@ -18,6 +18,7 @@ Note: `osrf/ros:*-desktop` images are amd64-only, so the image builds from multi
 | Node | Publishes | QoS |
 |---|---|---|
 | `fake_robot` | `/odom` (`nav_msgs/Odometry`, 50 Hz, `odom` → `base_link`) | best effort, volatile, depth 1 |
+| | `/tf` (`odom` → `base_link`, same rate as `/odom`) | default |
 | | `/battery` (`sensor_msgs/BatteryState`, 1 Hz) | reliable, transient local, depth 1 |
 | | `/diagnostics` | default |
 | `health_monitor` | `/telemetry/health` (`DiagnosticArray`: rate, age, latency per stream) | default |
@@ -30,7 +31,16 @@ ros2 param set /fake_robot pause_odom true                      # fault injectio
 ros2 topic echo /telemetry/health
 ```
 
-Open `ws/bags/telemetry` in [Lichtblick](https://lichtblick-suite.github.io/lichtblick/) to plot it.
+### See it live
+
+```bash
+docker compose --profile bridge up -d      # foxglove_bridge on :8765 + Lichtblick on :8080
+```
+
+1. Open <http://localhost:8080/?ds=foxglove-websocket&ds.url=ws://localhost:8765>.
+2. Layouts → Import from file… → `viz/telemetry-layout.json`: 3D (`base_link` circling `odom`), position x/y, battery and the live health report.
+
+The viewer is served locally because the hosted Lichtblick page cannot open a websocket to `localhost`. Recorded bags in `ws/bags/` open the same way (Open local file).
 
 ### Measured (Docker Desktop, M-series Mac)
 

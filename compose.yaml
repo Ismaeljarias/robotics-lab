@@ -26,5 +26,12 @@ services:
     ports:
       - "8765:8765"
 
+  viz:
+    # Lichtblick web viewer served locally: open http://localhost:8080
+    image: ghcr.io/lichtblick-suite/lichtblick:latest
+    profiles: [bridge]
+    ports:
+      - "8080:8080"
+
 networks:
   ros: {}
